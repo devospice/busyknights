@@ -117,7 +117,7 @@
 								printf("<td class=\"name\"><a href=\"/accounts/view/%s\">%s</a></td>", $account["id"], $account["name"]);
 								printf("<td class=\"category\">%s</td>", $account["category"]);
 								if ($showBalances == true) {
-									printf("<td class=\"balance\">$%s</td>", $balance); 
+									printf("<td class=\"balance\">$%s</td>", formatMoney($balance)); 
 								}
 								printf("<td class=\"info\"><a href=\"/accounts/view/%s\">i</a></td>", $account["id"]);
 								printf("<td class=\"edit\"><a href=\"/accounts/edit/%s\">&nbsp;</a></td>", $account["id"]);

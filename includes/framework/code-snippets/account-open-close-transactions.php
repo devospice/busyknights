@@ -22,6 +22,7 @@
 			if (!$openingBalance) {
 				$openingBalance = "0.00";
 			}
+			$openingBalance = statementBalance($openingBalance, $account["accountType"]);
 
 			$fmt = new NumberFormatter( 'en', NumberFormatter::CURRENCY );
 			$openingBalance = $fmt->formatCurrency($openingBalance, "USD")."\n";
@@ -66,6 +67,7 @@
 			if (!$closingBalance) {
 				$closingBalance = "0.00";
 			}
+			$closingBalance = statementBalance($closingBalance, $account["accountType"]);
 			if (isset($isInvoice)) {
 				$closingBalance = abs($closingBalance);
 			}

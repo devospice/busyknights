@@ -108,7 +108,7 @@
 			
 			// Get percentage per track
 			$percent = 100 / $totalTracks; // Since we're using pre-allocations
-			$percent = round($percent, 2);
+			$percent = round($percent, 4); // royalties.percent holds 4 decimal places, so a 3-way split is 33.3333%, not 33.33%
 			// echo "Percent per track: " . $percent . "<br>";
 			
 			// Get the sale item
@@ -136,7 +136,7 @@
 							$percentTotal = ($preAllocations[$k]["percent"] / 100) * ($percent * $artistData[$j]["tracks"]);
 							
 							// Allocate this artist's royalties
-							$insertSQL = sprintf("INSERT INTO royalties (sale_item, credit_account, debit_account, percent) VALUES ('%s', '%s', '49', '%s')", $saleItem, $preAllocations[$k]["account"], $percentTotal);
+							$insertSQL = sprintf("INSERT INTO royalties (sale_item, credit_account, debit_account, percent) VALUES ('%s', '%s', '49', '%.4f')", $saleItem, $preAllocations[$k]["account"], $percentTotal);
 							// echo $insertSQL . "<br>";
 							$result = runSQL($insertSQL, $cdb);
 

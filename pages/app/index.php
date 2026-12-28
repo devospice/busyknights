@@ -80,15 +80,15 @@
 					</thead>
 					<tr>
 						<td>Year to date revenue:</td>
-						<td class="debit">$<?php echo $yearToDateRevenue; ?></td>
+						<td class="debit">$<?php echo formatMoney($yearToDateRevenue); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Year to date expenses:</td>
-						<td class="credit">$<?php echo $yearToDateExpenses; ?></td>
+						<td class="credit">$<?php echo formatMoney($yearToDateExpenses); ?></td>
 					</tr>
 					<tr>
 						<td><strong>Balance</strong></td>
-						<td class="credit"><strong>$<?php echo $balance; ?></strong></td>
+						<td class="credit"><strong>$<?php echo formatMoney($balance); ?></strong></td>
 					</tr>
 				</table>
             
@@ -118,27 +118,27 @@
 					</thead>
 					<tr>
 						<td>January - February</td>
-						<td class="debit">$<?php echo $p1Sub2; ?></td>
+						<td class="debit">$<?php echo formatMoney($p1Sub2); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>March - April</td>
-						<td class="debit">$<?php echo $p2Sub2; ?></td>
+						<td class="debit">$<?php echo formatMoney($p2Sub2); ?></td>
 					</tr>
 					<tr>
 						<td>May - June</td>
-						<td class="debit">$<?php echo $p3Sub2; ?></td>
+						<td class="debit">$<?php echo formatMoney($p3Sub2); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>July - August</td>
-						<td class="debit">$<?php echo $p4Sub2; ?></td>
+						<td class="debit">$<?php echo formatMoney($p4Sub2); ?></td>
 					</tr>
 					<tr>
 						<td>September - October</td>
-						<td class="debit">$<?php echo $p5Sub2; ?></td>
+						<td class="debit">$<?php echo formatMoney($p5Sub2); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>November - December</td>
-						<td class="debit">$<?php echo $p6Sub2; ?></td>
+						<td class="debit">$<?php echo formatMoney($p6Sub2); ?></td>
 					</tr>
 				</table>	
 				
@@ -153,51 +153,51 @@
 					</thead>
 					<tr>
 						<td>Supplies</td>
-						<td class="debit">$<?php echo $expense1; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense1); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Communication</td>
-						<td class="debit">$<?php echo $expense2; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense2); ?></td>
 					</tr>
 					<tr>
 						<td>Taxes</td>
-						<td class="debit">$<?php echo $expense7; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense7); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Advertising</td>
-						<td class="debit">$<?php echo $expense8; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense8); ?></td>
 					</tr>
 					<tr>
 						<td>Business Travel</td>
-						<td class="debit">$<?php echo $expense9; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense9); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Meals and Entertainment</td>
-						<td class="debit">$<?php echo $expense10; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense10); ?></td>
 					</tr>
 					<tr class="">
 						<td>Equipment Rental</td>
-						<td class="debit">$<?php echo $expense11; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense11); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Legal and Professional Fees</td>
-						<td class="debit">$<?php echo $expense12; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense12); ?></td>
 					</tr>
 					<tr class="">
 						<td>Commissions</td>
-						<td class="debit">$<?php echo $expense13; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense13); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Contract Labor</td>
-						<td class="debit">$<?php echo $expense14; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense14); ?></td>
 					</tr>
 					<tr class="">
 						<td>Other Office Expenses</td>
-						<td class="debit">$<?php echo $expense15; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense15); ?></td>
 					</tr>
 					<tr class="alt">
 						<td>Miscellaneous/Postage</td>
-						<td class="debit">$<?php echo $expense16; ?></td>
+						<td class="debit">$<?php echo formatMoney($expense16); ?></td>
 					</tr>
 				</table>	
 				<p class="small-text">*May include future expenses.</p>

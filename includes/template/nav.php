@@ -23,7 +23,7 @@
 						}
 						
 						echo "<div class=\"sub-account\">";
-							printf("<div><a href=\"/accounts/view/%s\">%s</a></div><p>$%s</p>", $feature["id"], $feature["name"], $accountBalance);
+							printf("<div><a href=\"/accounts/view/%s\">%s</a></div><p>$%s</p>", $feature["id"], $feature["name"], formatMoney($accountBalance));
 						echo "</div>";
 					}
 				?>

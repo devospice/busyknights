@@ -66,11 +66,11 @@
                         </div>
                         <div class="left-half">
                             <label for="debit-1">Debit:</label>
-                            <input type="text" name="debit-1" value="<?php if (isset($transaction)) { echo $entries[0]["debit"]; } ?>">
+                            <input type="text" name="debit-1" value="<?php if (isset($transaction)) { echo formatExact($entries[0]["debit"]); } ?>">
                         </div>
                         <div class="right-half">
                             <label for="credit-1">Credit:</label>
-                            <input type="text" name="credit-1" value="<?php if (isset($transaction)) { echo $entries[0]["credit"]; } ?>">
+                            <input type="text" name="credit-1" value="<?php if (isset($transaction)) { echo formatExact($entries[0]["credit"]); } ?>">
                         </div>
                         <a class="close-box entry-1" onClick="deleteEntry(1);">X</a>
                     </div>
@@ -94,11 +94,11 @@
                         </div>
                         <div class="left-half">
                             <label for="debit-2">Debit:</label>
-                            <input type="text" name="debit-2" value="<?php if (isset($transaction)) { echo $entries[1]["debit"]; } ?>">
+                            <input type="text" name="debit-2" value="<?php if (isset($transaction)) { echo formatExact($entries[1]["debit"]); } ?>">
                         </div>
                         <div class="right-half">
                             <label for="credit-2">Credit:</label>
-                            <input type="text" name="credit-2" value="<?php if (isset($transaction)) { echo $entries[1]["credit"]; } ?>">
+                            <input type="text" name="credit-2" value="<?php if (isset($transaction)) { echo formatExact($entries[1]["credit"]); } ?>">
                         </div>
                         <a class="close-box entry-2" onClick="deleteEntry(2);">X</a>
                     </div>
@@ -128,11 +128,11 @@
 										</div>
 										<div class="left-half">
 											<label for="debit-<?php echo $num ?>">Debit:</label>
-											<input type="text" name="debit-<?php echo $num ?>" value="<?php if (isset($transaction)) { echo $entries[$index]["debit"]; } ?>">
+											<input type="text" name="debit-<?php echo $num ?>" value="<?php if (isset($transaction)) { echo formatExact($entries[$index]["debit"]); } ?>">
 										</div>
 										<div class="right-half">
 											<label for="credit-<?php echo $num ?>">Credit:</label>
-											<input type="text" name="credit-<?php echo $num ?>" value="<?php if (isset($transaction)) { echo $entries[$index]["credit"]; } ?>">
+											<input type="text" name="credit-<?php echo $num ?>" value="<?php if (isset($transaction)) { echo formatExact($entries[$index]["credit"]); } ?>">
 										</div>
 										<a class="close-box entry-<?php echo $num ?>" onClick="deleteEntry(<?php echo $num ?>);">X</a>
 									</div>

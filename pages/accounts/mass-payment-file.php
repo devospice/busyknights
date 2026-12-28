@@ -37,8 +37,9 @@
 
 		// echo $balanceSQL . "<br>";
 		$balances = getDataFromTable($balanceSQL, $cdb);
-		$balance = $balances[0]["balance"];
-		
+		// Pay whole cents only, rounded down. The fraction of a cent left over stays in the account.
+		$balance = payableAmount($balances[0]["balance"]);
+
 		if ($balance >= 10) {
 			
 			// Need to get payment info from here for each account

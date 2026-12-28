@@ -26,7 +26,7 @@
 									$amount = sprintf("%s%%", $royalty["percent"]);
 									$totalPercent = $totalPercent + $royalty["percent"];
 								} else {
-									$amount = sprintf("$%s", $royalty["amount"]);
+									$amount = sprintf("$%s", formatExact($royalty["amount"]));
 									$totalAmount = $totalAmount + $royalty["amount"];
 								}    
 								
@@ -39,4 +39,4 @@
                     ?>
                 </table>
                 <p><strong>Total allocated royalties:</strong><br>
-				<?php printf("Percent: %s%%;<br>Flat amount: $%s", $totalPercent, $totalAmount); ?></p>
+				<?php printf("Percent: %s%%;<br>Flat amount: $%s", formatExact(round($totalPercent, 4)), formatExact(round($totalAmount, 6))); ?></p>

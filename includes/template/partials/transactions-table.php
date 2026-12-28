@@ -84,13 +84,13 @@
 								}
 
 								if ($entry["debit"] != "0.00") {
-									printf("<td class=\"debit\">%s</td>", $entry["debit"]);
+									printf("<td class=\"debit\">%s</td>", formatExact($entry["debit"]));
 								} else {
 									echo "<td class=\"debit\"></td>";
 								}
 
 								if  ($entry["credit"] != "0.00") {
-									printf("<td class=\"credit\">%s</td>", $entry["credit"]);
+									printf("<td class=\"credit\">%s</td>", formatExact($entry["credit"]));
 								} else {
 									echo "<td class=\"credit\"></td>";
 								}

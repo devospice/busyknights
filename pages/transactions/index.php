@@ -259,6 +259,8 @@
 					} else {
 						$amount = $royalty["amount"];
 					}
+					// Keep fractions of a cent: the ledger stores 6 decimal places, so nothing is rounded here.
+					$amount = ledgerAmount($amount);
 					
 					// Credit the artist's account
 					$insertSQL = sprintf("INSERT INTO %s (account, debit, credit, date, transaction, entry_num) VALUES ('%s', '%s', '%s', '%s', '%s', '%s')", $_SESSION["entriesTable"], $royalty["credit_account"], "0.00", $amount, $date, $last_id, $counter);
@@ -455,6 +457,8 @@
 						} else {
 							$amount = $royalty["amount"];
 						}
+						// Keep fractions of a cent: the ledger stores 6 decimal places, so nothing is rounded here.
+						$amount = ledgerAmount($amount);
 
 						// Credit the artist's account
 						$insertSQL = sprintf("INSERT INTO %s (account, debit, credit, date, transaction, entry_num) VALUES ('%s', '%s', '%s', '%s', '%s', '%s')", $_SESSION["entriesTable"], $royalty["credit_account"], "0.00", $amount, $date, $last_id, $counter);

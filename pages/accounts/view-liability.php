@@ -143,7 +143,7 @@
 								printf("<tr class=\"%s\">", $class);
 								printf("<td class=\"name\"><a href=\"/accounts/view/%s\">%s</a></td>", $account["id"], $account["name"]);
 								if ($showBalances == true) {
-									printf("<td class=\"balance %s\">%s</td>", $bold, $balance);
+									printf("<td class=\"balance %s\">%s</td>", $bold, formatMoney($balance));
 								}
 								if ($showYTD == true) {
 									printf("<td class=\"year total %s\">%s</td>", $bold, $yearTotal);

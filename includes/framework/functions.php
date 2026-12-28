@@ -246,6 +246,61 @@ function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId) {
 }
 
 
+// Money helpers.
+// Ledger amounts are stored to 6 decimal places (fractions of a cent) so royalties are never rounded per entry.
+// Round only when showing an amount or paying it out.
+
+// Formats an amount for saving to the ledger: always 6 decimal places, never scientific notation.
+function ledgerAmount($amount) {
+	return sprintf("%.6f", (float)$amount);
+}
+
+// Formats an amount for display, rounded to the nearest cent, e.g. 12.345600 -> 12.35.
+function formatMoney($amount) {
+	return number_format(round((float)$amount, 2), 2, ".", "");
+}
+
+// Shows an amount exactly, without the trailing zeros past the cents, e.g. 25.000000 -> 25.00, 0.069300 -> 0.0693.
+// Use for form fields, so editing and saving a record never rounds it.
+function formatExact($amount) {
+	$s = trim((string)$amount);
+	if ($s === "" || strpos($s, ".") === false) {
+		return ($s === "") ? "0.00" : $s . ".00";
+	}
+	list($whole, $fraction) = explode(".", rtrim($s, "0"), 2);
+	return $whole . "." . str_pad($fraction, 2, "0");
+}
+
+// The amount that can actually be paid from a balance: rounded DOWN to the whole cent.
+// The fraction of a cent left over stays in the account and counts toward the next payment.
+// Works on the decimal string from MySQL (not a float), so 10.070000 pays 10.07, never 10.06.
+function payableAmount($balance) {
+	$s = trim((string)$balance);
+	if ($s === "" || $s[0] === "-" || !is_numeric($s)) {
+		return "0.00";
+	}
+	if (stripos($s, "e") !== false) {
+		$s = sprintf("%.6f", (float)$s);
+	}
+	$parts = explode(".", $s, 2);
+	$whole = ($parts[0] === "" || $parts[0] === "+") ? "0" : ltrim($parts[0], "+");
+	$cents = isset($parts[1]) ? substr(str_pad($parts[1], 2, "0"), 0, 2) : "00";
+	return $whole . "." . $cents;
+}
+
+
+// The balance to show on a statement. When you owe the account money (a Liability account with a balance
+// above zero, such as an artist's royalties), show what can actually be paid: rounded DOWN to the cent,
+// the same as payments, so the statement always matches the payment. Any other balance is returned unchanged
+// and rounded to the nearest cent when it is formatted.
+function statementBalance($balance, $accountType) {
+	if (($accountType == "Liability") && ((float)$balance > 0)) {
+		return payableAmount($balance);
+	}
+	return $balance;
+}
+
+
 // Resizes the given image to the new width and height and returns a new image.
 function resize_image($file, $w, $h, $crop=FALSE) {
     list($width, $height) = getimagesize($file); 

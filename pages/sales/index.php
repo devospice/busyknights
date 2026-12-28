@@ -268,7 +268,7 @@
 								
 								printf("<tr class=\"%s\">", $class);
 								printf("<td class=\"name\"><a href=\"/accounts/view/%s\">%s</a></td>", $account["id"], $account["name"]);
-								printf("<td class=\"balance\">$%s</td>", $balance); 
+								printf("<td class=\"balance\">$%s</td>", formatMoney($balance)); 
 								printf("<td class=\"info\"><a href=\"accounts/view/%s\">i</a></td>", $account["id"]);
 								printf("<td class=\"edit\"><a href=\"accounts/edit/%s\">&nbsp;</a></td>", $account["id"]);
 								printf("<td class=\"delete\"><a href=\"javascript:deleteAccount('%s');\" onClick=\"return confirm('Are you sure you want to permanently delete this account?');\">/</a></td>", $account["id"]);

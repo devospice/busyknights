@@ -84,7 +84,7 @@
 									</form>
 									</td>", 
 									   $account["id"],
-									   $account["starting_balance"]); 
+									   formatExact($account["starting_balance"])); 
 								echo "</tr>";
 							}
 						}
@@ -126,7 +126,7 @@
 									</form>
 									</td>", 
 									   $account["id"],
-									   $account["starting_balance"]); 
+									   formatExact($account["starting_balance"])); 
 								echo "</tr>";
 							}
 						}
@@ -164,7 +164,7 @@
 									</form>
 									</td>", 
 									   $account["id"],
-									   $account["starting_balance"]); 
+									   formatExact($account["starting_balance"])); 
 								echo "</tr>";
 							}
 						}
@@ -200,7 +200,7 @@
 									</form>
 									</td>", 
 									   $account["id"],
-									   $account["starting_balance"]); 
+									   formatExact($account["starting_balance"])); 
 								echo "</tr>";
 							}
 						}
@@ -237,7 +237,7 @@
 									</form>
 									</td>", 
 									   $account["id"],
-									   $account["starting_balance"]); 
+									   formatExact($account["starting_balance"])); 
 								echo "</tr>";
 							}
 						}

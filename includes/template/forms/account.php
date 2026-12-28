@@ -4,7 +4,7 @@
                 </div>
 				<div class="right-half">
                 	<label for="starting_balance">Starting balance:</label>
-                	<input type="text" name="starting_balance" placeholder="0.00" value="<?php if (isset($account)) { echo $account["starting_balance"]; } ?>">
+                	<input type="text" name="starting_balance" placeholder="0.00" value="<?php if (isset($account)) { echo formatExact($account["starting_balance"]); } ?>">
 				</div>
             	<div class="left-half">
                  	<label for="type">Account Type:</label>
