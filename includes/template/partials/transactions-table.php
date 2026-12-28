@@ -36,7 +36,7 @@
 							// Get entries for this transaction
 							$entrySQL = sprintf(
 							"SELECT 
-								%s.*, %s.*, 
+								%s.*, %s.*, %s.id AS entry_id, %s.cleared AS entry_cleared, 
 								%s.name as accountName, 
 								%s.type as accountType,
 								SUM(COALESCE(%s.debit,0) - COALESCE(%s.credit,0)) as net 
@@ -46,7 +46,7 @@
 								WHERE %s.id = '%s'
 								GROUP BY %s.id 
 								ORDER BY %s.date DESC, %s.id DESC", 
-							$_SESSION["transactionsTable"], $_SESSION["entriesTable"],
+							$_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], // entry_id, entry_cleared
 							$_SESSION["accountsTable"], // accountName
 							$_SESSION["accountsTable"], // accountType
 								$_SESSION["entriesTable"], $_SESSION["entriesTable"], // net
@@ -97,11 +97,11 @@
 								
 								$clearClass = "";
 								$hasCleared = 0;
-								if ($entry["cleared"] == true) {
+								if ($entry["entry_cleared"] == true) {
 									$clearClass = "hasCleared";
 									$hasCleared = 1;
 								}
-								printf("<td class=\"cleared %s\"><a href=\"javascript:clearTransaction('%s', '%s');\">&nbsp;</a></td>", $clearClass, $entry["transaction"], $hasCleared);
+								printf("<td class=\"cleared %s\"><a href=\"javascript:clearEntry('%s', '%s');\">&nbsp;</a></td>", $clearClass, $entry["entry_id"], $hasCleared);
 
 								if ($topRow == true) {
 									printf("<td class=\"info\"><a href=\"/transactions/view/%s\">i</a></td>", $transaction["id"]);

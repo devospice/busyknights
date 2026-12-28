@@ -67,6 +67,14 @@ if (!defined("SINGLE_TABLES_START_YEAR")) {
 	define("SINGLE_TABLES_START_YEAR", 2026);
 }
 
+// Accounts royalty payouts are paid from (see pages/transactions/add.php).
+if (!defined("PAYPAL_PAYMENT_ACCOUNT")) {
+	define("PAYPAL_PAYMENT_ACCOUNT", 8);   // Paypal (support@fidim.com): PayPal and Venmo payouts
+}
+if (!defined("CHECK_PAYMENT_ACCOUNT")) {
+	define("CHECK_PAYMENT_ACCOUNT", 4);    // Provident Bank - FIDIM: payouts by check
+}
+
 function setActiveYear($yearString) {
 
 	if ((int)$yearString >= SINGLE_TABLES_START_YEAR) {
@@ -192,7 +200,11 @@ function createUpdateSQL ($valuesFromForm) {
 
 // Returns the SQL to get the accounts opening balance.  Arguments are either "credit" or "debit" with "c - d" being applied to the formula
 // $startDate is January 1 of the active year.
-function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId) {
+// With $clearedOnly, only entries marked cleared count (the starting balance is treated as cleared),
+// which gives the balance to compare against a bank or PayPal statement.
+function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId, $clearedOnly = false) {
+
+	$clearedFilter = $clearedOnly ? " AND cleared = 1" : "";
 
 	if ((int)$_SESSION["activeYear"] < SINGLE_TABLES_START_YEAR) {
 		// Year tables: each table holds one year, so the year's entries plus starting_balance is the balance.
@@ -201,13 +213,13 @@ function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId) {
 						LEFT JOIN (
 							SELECT account, SUM(COALESCE(%s, 0) - COALESCE(%s, 0)) as balance_change
 							FROM `%s`
-							WHERE account = '%s' AND date >= '%s' AND date <= '%s'
+							WHERE account = '%s' AND date >= '%s' AND date <= '%s'%s
 							GROUP BY account ) e
 						ON a.id = e.account
 						WHERE
 						a.id = '%s'",
 						$_SESSION["accountsTable"], $c, $d, $_SESSION["entriesTable"],
-						$accountId, $startDate, $endDate, $accountId);
+						$accountId, $startDate, $endDate, $clearedFilter, $accountId);
 		return $sql;
 	}
 
@@ -229,7 +241,7 @@ function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId) {
 							SUM(COALESCE(%s, 0) - COALESCE(%s, 0)) as total_change,
 							SUM(CASE WHEN date >= '%s' THEN COALESCE(%s, 0) - COALESCE(%s, 0) ELSE 0 END) as year_change
 						FROM `%s`
-						WHERE account = '%s' AND date >= '%s' AND date <= '%s'
+						WHERE account = '%s' AND date >= '%s' AND date <= '%s'%s
 						GROUP BY account ) e
 					ON a.id = e.account
 					WHERE
@@ -239,7 +251,7 @@ function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId) {
 					$c, $d,
 					$startDate, $c, $d,
 					$_SESSION["entriesTable"],
-					$accountId, $ledgerStart, $endDate,
+					$accountId, $ledgerStart, $endDate, $clearedFilter,
 					$accountId);
 
 	return $sql;

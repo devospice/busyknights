@@ -19,8 +19,8 @@ if (
 include("includes/common.php");
 $cdb = get_cdb();
 
-// Reads the post id and deletes the transaction and entries.  Returns errors or alerts in $msg variable.
-include("includes/framework/code-snippets/clear-transaction.php");
+// Reads the posted entry id and toggles its cleared flag.  Returns errors or alerts in $msg variable.
+include("includes/framework/code-snippets/clear-entry.php");
 
 echo $msg;
 

@@ -72,14 +72,15 @@ function showAccountInfo (divId) {
 	
 }
 
-function clearTransaction (transID, isCleared) {
-		
-	var formData = new FormData();	
-	formData.append('id', transID);
+// Toggles the cleared flag on a single entry.
+function clearEntry (entryID, isCleared) {
+
+	var formData = new FormData();
+	formData.append('id', entryID);
 	formData.append('cleared', isCleared);
-	
+
 	var fAJAX = create_ajax();
-	fAJAX.open("POST", "/ajax/clear-transaction", true);
+	fAJAX.open("POST", "/ajax/clear-entry", true);
 	fAJAX.send(formData);
 	
 	fAJAX.onreadystatechange = function (e) {

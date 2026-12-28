@@ -42,6 +42,9 @@
 			$startDate = sprintf("%s-01-01", $_SESSION["activeYear"]);
 			$endDate = $cdb->real_escape_string($_POST["enddate"]);
 			$method = $cdb->real_escape_string($_POST["payment_method"]);
+
+			// The account the money comes out of: checks are drawn on the bank, PayPal and Venmo payouts come from PayPal.
+			$paymentAccount = ($method == "check") ? CHECK_PAYMENT_ACCOUNT : PAYPAL_PAYMENT_ACCOUNT;
 						
 			$entryCounter = 1;
 			
@@ -92,9 +95,9 @@
 					if ($payment) {
 						// if (($payment["method"] == 4) || ($payment["method"] == 1)) {
 						if ($payment["is_preferred"]) {
-							// Create the entry for the expense; assume support@fidim.com
+							// Create the entry for the money going out: PayPal for PayPal/Venmo, the bank for checks
 							$entry1 = array();
-							$entry1["account"] = 8; // support@fidim.com
+							$entry1["account"] = $paymentAccount;
 							$entry1["credit"] = $balance;
 							$entry1["debit"] = "0.00";
 							$entry1["entry_num"] = $entryCounter;

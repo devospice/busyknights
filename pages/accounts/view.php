@@ -72,6 +72,23 @@
 				$balance = "0.00";
 			}
 			$fmt = new NumberFormatter( 'en', NumberFormatter::CURRENCY );
+
+			// Cleared balance: only entries marked cleared, to compare against a bank, PayPal or
+			// credit card statement. Shown for Asset and Liability accounts, the ones that get reconciled.
+			$showCleared = (($account["accountType"] == "Asset") || ($account["accountType"] == "Liability"));
+			if ($showCleared) {
+				if ($account["accountType"] == "Asset") {
+					$clearedSQL = getBalanceSQL("debit", "credit", $startDate, $endDate, $account["id"], true);
+				} else {
+					$clearedSQL = getBalanceSQL("credit", "debit", $startDate, $endDate, $account["id"], true);
+				}
+				$clearedBalances = getDataFromTable($clearedSQL, $cdb);
+				$clearedBalance = ($clearedBalances && $clearedBalances[0]["balance"]) ? $clearedBalances[0]["balance"] : "0.00";
+				$unclearedAmount = (float)$balance - (float)$clearedBalance;
+				$clearedBalance = $fmt->formatCurrency(round((float)$clearedBalance, 2), "USD");
+				$unclearedAmount = $fmt->formatCurrency(round($unclearedAmount, 2), "USD");
+			}
+
 			$balance = $fmt->formatCurrency($balance, "USD")."\n";
 			// $balance = money_format("%(n", $balance);
 			
@@ -108,7 +125,10 @@
 
             <h2><?php printf("%s", $account["name"]); ?></h2>
             <h3><?php printf("Balance: %s", $balance); ?></h3>
-            
+            <?php if (!empty($showCleared)): ?>
+            <p class="cleared-balance"><?php printf("Cleared balance: <strong>%s</strong> &nbsp;|&nbsp; Not yet cleared: <strong>%s</strong>", $clearedBalance, $unclearedAmount); ?></p>
+            <?php endif; ?>
+
 			<?php include("includes/template/subnavs/single-account.php");  ?>          
             
 			<div id="account-info" class="toggle-content">
@@ -310,8 +330,8 @@
 				<h4>Future Entries</h4>
 				<?php
 					$today = date("Y-m-d");
-					$entriesSQL = sprintf("SELECT %s.*, %s.* FROM `%s` LEFT JOIN %s ON %s.id = %s.transaction WHERE %s.account = '%s' AND %s.date > '%s' ORDER BY %s.date DESC", 
-										  $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $accountId,
+					$entriesSQL = sprintf("SELECT %s.*, %s.*, %s.id AS entry_id, %s.cleared AS entry_cleared FROM `%s` LEFT JOIN %s ON %s.id = %s.transaction WHERE %s.account = '%s' AND %s.date > '%s' ORDER BY %s.date DESC",
+										  $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $accountId,
 										  $_SESSION["transactionsTable"], $today,
 										  $_SESSION["transactionsTable"]);
 					$entries = getDataFromTable($entriesSQL, $cdb);
@@ -321,9 +341,12 @@
             
             <h4>Recent Entries</h4>
 			<?php
-				$entriesSQL = sprintf("SELECT %s.*, %s.* FROM `%s` LEFT JOIN %s ON %s.id = %s.transaction WHERE %s.account = '%s' AND %s.date <= '%s' ORDER BY %s.date DESC", 
-									  $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $accountId, 
-									  $_SESSION["transactionsTable"], $today,
+				// Only the active year: the single tables hold every year from 2026 on.
+				$recentEnd = ($today < $endYear) ? $today : $endYear;
+				$entriesSQL = sprintf("SELECT %s.*, %s.*, %s.id AS entry_id, %s.cleared AS entry_cleared FROM `%s` LEFT JOIN %s ON %s.id = %s.transaction WHERE %s.account = '%s' AND %s.date >= '%s' AND %s.date <= '%s' ORDER BY %s.date DESC",
+									  $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["transactionsTable"], $_SESSION["entriesTable"], $_SESSION["entriesTable"], $accountId,
+									  $_SESSION["transactionsTable"], $startDate,
+									  $_SESSION["transactionsTable"], $recentEnd,
 									  $_SESSION["transactionsTable"]);
 				// echo $entriesSQL . "<br>";
 

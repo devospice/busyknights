@@ -131,11 +131,11 @@
 
 							$clearClass = "";
 							$hasCleared = 0;
-							if ($entry["cleared"] == true) {
+							if ($entry["entry_cleared"] == true) {
 								$clearClass = "hasCleared";
 								$hasCleared = 1;
 							}
-							printf("<td class=\"cleared %s\"><a href=\"javascript:clearTransaction('%s', '%s');\">&nbsp;</a></td>", $clearClass, $entry["transaction"], $hasCleared);
+							printf("<td class=\"cleared %s\"><a href=\"javascript:clearEntry('%s', '%s');\">&nbsp;</a></td>", $clearClass, $entry["entry_id"], $hasCleared);
 							
 							printf("<td class=\"info\"><a href=\"/transactions/view/%s\">i</a></td>", $entry["transaction"]);
 							printf("<td class=\"edit\"><a href=\"/transactions/edit/%s\">&nbsp;</a></td>", $entry["transaction"]);
