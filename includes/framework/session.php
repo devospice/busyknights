@@ -72,6 +72,10 @@ global $entriesTable;
 
 if (!isset($_SESSION["activeYear"])) {
     setActiveYear(date("Y"));
+} else {
+    // Recompute the table names on every request so a session that was already
+    // logged in picks up changes to setActiveYear() instead of using stale names.
+    setActiveYear($_SESSION["activeYear"]);
 }
 if (!isset($accountsTable)) {
     $accountsTable = $_SESSION["accountsTable"];

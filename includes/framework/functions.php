@@ -60,17 +60,27 @@ function getData ($desiredData, $whichTable, $itemID) {
 
 
 
-function setActiveYear($yearString) {  
-		
-	$year2 = substr($yearString, 2);
-	$_SESSION["accountsTable"] = "accounts_" . $year2;
-	$_SESSION["transactionsTable"] = "transactions_" . $year2;
-	$_SESSION["entriesTable"] = "entries_" . $year2;
+// From this year on, every year lives in the single accounts / transactions / ledger_entries tables.
+// Earlier years stay in their own accounts_YY / transactions_YY / entries_YY tables.
+// (The unsuffixed "entries" table holds the 2019 - July 2022 history and is not used here.)
+if (!defined("SINGLE_TABLES_START_YEAR")) {
+	define("SINGLE_TABLES_START_YEAR", 2026);
+}
+
+function setActiveYear($yearString) {
+
+	if ((int)$yearString >= SINGLE_TABLES_START_YEAR) {
+		$_SESSION["accountsTable"] = "accounts";
+		$_SESSION["transactionsTable"] = "transactions";
+		$_SESSION["entriesTable"] = "ledger_entries";
+	} else {
+		$year2 = substr($yearString, 2);
+		$_SESSION["accountsTable"] = "accounts_" . $year2;
+		$_SESSION["transactionsTable"] = "transactions_" . $year2;
+		$_SESSION["entriesTable"] = "entries_" . $year2;
+	}
 	$_SESSION["activeYear"] = $yearString;
-	
-	// echo "Accounts table set to " . $accountsTable . " from setActiveYear<br>";
-	// echo "Transactions table set to " . $transactionsTable . " from setActiveYear<br>";
-				
+
 }
 
 
@@ -181,20 +191,57 @@ function createUpdateSQL ($valuesFromForm) {
 
 
 // Returns the SQL to get the accounts opening balance.  Arguments are either "credit" or "debit" with "c - d" being applied to the formula
+// $startDate is January 1 of the active year.
 function getBalanceSQL ($c, $d, $startDate, $endDate, $accountId) {
-	$sql = sprintf("SELECT a.starting_balance + COALESCE(e.balance_change, 0) as balance 
+
+	if ((int)$_SESSION["activeYear"] < SINGLE_TABLES_START_YEAR) {
+		// Year tables: each table holds one year, so the year's entries plus starting_balance is the balance.
+		$sql = sprintf("SELECT a.starting_balance + COALESCE(e.balance_change, 0) as balance
+							FROM `%s` a
+						LEFT JOIN (
+							SELECT account, SUM(COALESCE(%s, 0) - COALESCE(%s, 0)) as balance_change
+							FROM `%s`
+							WHERE account = '%s' AND date >= '%s' AND date <= '%s'
+							GROUP BY account ) e
+						ON a.id = e.account
+						WHERE
+						a.id = '%s'",
+						$_SESSION["accountsTable"], $c, $d, $_SESSION["entriesTable"],
+						$accountId, $startDate, $endDate, $accountId);
+		return $sql;
+	}
+
+	// Single tables: every year from SINGLE_TABLES_START_YEAR on is in one table, and
+	// starting_balance is the balance on January 1 of SINGLE_TABLES_START_YEAR.
+	// Asset (1), Liability (2) and Equity (3) balances carry forward: starting_balance plus every entry up to $endDate.
+	// Expense (4) and Revenue (5) balances reset each January 1: only entries from $startDate on count, and
+	// starting_balance counts only in SINGLE_TABLES_START_YEAR itself.
+	$ledgerStart = sprintf("%d-01-01", SINGLE_TABLES_START_YEAR);
+	$isFirstYear = ($startDate <= $ledgerStart) ? 1 : 0;
+	$sql = sprintf("SELECT
+						CASE WHEN a.type IN (1, 2, 3)
+							THEN a.starting_balance + COALESCE(e.total_change, 0)
+							ELSE IF(%d = 1, a.starting_balance, 0) + COALESCE(e.year_change, 0)
+						END as balance
 						FROM `%s` a
 					LEFT JOIN (
-						SELECT account, SUM(COALESCE(%s, 0) - COALESCE(%s, 0)) as balance_change
+						SELECT account,
+							SUM(COALESCE(%s, 0) - COALESCE(%s, 0)) as total_change,
+							SUM(CASE WHEN date >= '%s' THEN COALESCE(%s, 0) - COALESCE(%s, 0) ELSE 0 END) as year_change
 						FROM `%s`
-						WHERE date >= '%s' AND date <= '%s'
+						WHERE account = '%s' AND date >= '%s' AND date <= '%s'
 						GROUP BY account ) e
 					ON a.id = e.account
 					WHERE
-					a.id = '%s'", 
-					$_SESSION["accountsTable"], $c, $d, $_SESSION["entriesTable"],
-					$startDate, $endDate, $accountId);
-	
+					a.id = '%s'",
+					$isFirstYear,
+					$_SESSION["accountsTable"],
+					$c, $d,
+					$startDate, $c, $d,
+					$_SESSION["entriesTable"],
+					$accountId, $ledgerStart, $endDate,
+					$accountId);
+
 	return $sql;
 }
 

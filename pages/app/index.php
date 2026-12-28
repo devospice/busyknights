@@ -16,11 +16,7 @@
 		if ($_POST["submit"] == "Set Year") {
             
 			setActiveYear($_POST["selected_year"]);
-			
-			$year2 = substr($_POST["selected_year"], 2);
-			$accountsTable = "accounts_" . $year2;
-			$transactionsTable = "transactions_" . $year2;
-						
+
 		}
 	}
 
